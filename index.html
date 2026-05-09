@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>前端工程师 · 个人主页</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="hero card">
+      <div class="hero-left">
+        <div class="avatar-wrap">
+          <!-- 用真实头像替换下面的 SVG 或替换为 <img src="avatar.jpg"> -->
+          <svg class="avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="头像占位">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0%" stop-color="#06F6F3" />
+                <stop offset="100%" stop-color="#3AB7FF" />
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" rx="18" fill="url(#g1)" />
+            <g fill="#07121A">
+              <circle cx="50" cy="36" r="16" />
+              <rect x="24" y="62" width="52" height="18" rx="4" />
+            </g>
+          </svg>
+        </div>
+        <div class="intro">
+          <h1 class="name">张三</h1>
+          <p class="role">前端工程师 · 专注于 Web 与组件化工程</p>
+          <p class="tagline">构建简洁、高性能、可维护的前端产品；关注工程化、组件设计与体验优化。</p>
+          <div class="links">
+            <a href="#projects" class="btn">作品集</a>
+            <a href="#contact" class="btn muted">联系我</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-right">
+        <div class="badges">
+          <span class="badge">10+ 项目经验</span>
+          <span class="badge">开源贡献者</span>
+        </div>
+        <div class="skill-list">
+          <h4>技术栈</h4>
+          <ul>
+            <li>React · TypeScript · Vite</li>
+            <li>组件化 / 单元测试 / CI</li>
+            <li>性能优化 / 可访问性</li>
+          </ul>
+        </div>
+      </aside>
+    </header>
+
+    <section id="about" class="card">
+      <h2>自我介绍</h2>
+      <p>我是一名专注于前端工程与用户体验的工程师，拥有多年的 Web 项目实战经验。擅长将产品需求拆解为高复用的组件、提升前端性能并搭建稳定的工程化流程。</p>
+      <div class="about-grid">
+        <div>
+          <h3>工作方向</h3>
+          <p>组件库搭建、前端架构设计、性能优化、可访问性与前端测试。</p>
+        </div>
+        <div>
+          <h3>兴趣爱好</h3>
+          <p>参与开源、阅读技术书籍、电子音乐与机器学习探索。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="card">
+      <h2>代表项目</h2>
+      <div class="projects-grid">
+        <article class="project">
+          <h3>组件化设计系统</h3>
+          <p>为企业级产品构建可复用组件库，支持主题切换、按需加载与严格类型约束。</p>
+          <p class="muted">技术：React · TypeScript · Storybook</p>
+        </article>
+        <article class="project">
+          <h3>前端性能优化</h3>
+          <p>通过代码分割、资源预加载与关键渲染路径优化，将首屏渲染时间缩短 40%。</p>
+          <p class="muted">技术：Vite · Lighthouse · webpack</p>
+        </article>
+        <article class="project">
+          <h3>企业中台平台</h3>
+          <p>参与中台模块拆分与前端工程化改造，提升开发效率并降低维护成本。</p>
+          <p class="muted">技术：React · Monorepo · CI/CD</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="experience" class="card">
+      <h2>工作经历</h2>
+      <ol class="experience-list">
+        <li>
+          <strong>前端工程师 — 某科技公司</strong>
+          <div class="muted">2021 — 现在</div>
+          <p>负责产品页面与组件库建设，推动前端自动化测试与持续集成落地。</p>
+        </li>
+        <li>
+          <strong>前端开发 — 某互联网公司</strong>
+          <div class="muted">2018 — 2021</div>
+          <p>参与多个大型项目，负责交互细节与性能优化，提升用户体验指标。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="contact" class="card contact">
+      <h2>联系方式</h2>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <p><strong>邮箱：</strong><a href="mailto:your.email@example.com">your.email@example.com</a></p>
+          <p><strong>GitHub：</strong><a href="https://github.com/yourname" target="_blank" rel="noopener">https://github.com/yourname</a></p>
+          <p><strong>简历：</strong><a href="#">下载简历（PDF）</a></p>
+        </div>
+
+        <div class="qr-area">
+          <div class="qr-card">
+            <!-- 二维码占位：替换为你的二维码图片（<img>）或 data URL -->
+            <svg class="qr-placeholder" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="二维码占位">
+              <rect width="120" height="120" fill="#07121A" rx="8"/>
+              <g fill="#06F6F3">
+                <rect x="6" y="6" width="28" height="28" />
+                <rect x="86" y="6" width="28" height="28" />
+                <rect x="6" y="86" width="28" height="28" />
+                <rect x="44" y="44" width="8" height="8" />
+                <rect x="56" y="44" width="6" height="6" />
+                <rect x="68" y="44" width="10" height="10" />
+                <rect x="44" y="56" width="6" height="6" />
+                <rect x="62" y="62" width="4" height="4" />
+                <rect x="80" y="74" width="6" height="6" />
+              </g>
+            </svg>
+            <p class="qr-note">扫描二维码联系我（请替换为真实二维码图片）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 张三 · 前端工程师</p>
+    </footer>
+  </main>
+</body>
+</html>

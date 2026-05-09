@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>番茄钟</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  color: #fff;
+}
+.container {
+  text-align: center; background: rgba(255,255,255,0.05);
+  padding: 48px 40px; border-radius: 24px;
+  backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1);
+  min-width: 360px;
+}
+h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; letter-spacing: 2px; color: #e94560; }
+.mode-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; }
+.mode-tab {
+  padding: 6px 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);
+  background: transparent; color: rgba(255,255,255,0.6); cursor: pointer;
+  font-size: 13px; transition: all 0.2s;
+}
+.mode-tab.active { background: #e94560; color: #fff; border-color: #e94560; }
+.mode-tab:not(.active):hover { background: rgba(255,255,255,0.08); }
+.timer { font-size: 96px; font-weight: 300; font-variant-numeric: tabular-nums; margin: 8px 0; letter-spacing: 4px; }
+.status { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 24px; min-height: 20px; }
+.controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; }
+.btn {
+  padding: 10px 32px; border-radius: 24px; border: none;
+  font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary { background: #e94560; color: #fff; }
+.btn-primary:hover { background: #d63851; transform: scale(1.02); }
+.btn-secondary { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+.btn-secondary:hover { background: rgba(255,255,255,0.18); }
+.btn-icon {
+  width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.12);
+  background: transparent; color: rgba(255,255,255,0.6); font-size: 18px;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.btn-icon:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.stats { font-size: 13px; color: rgba(255,255,255,0.4); }
+.stats span { color: #e94560; font-weight: 600; }
+.progress-bar {
+  width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px;
+  margin-bottom: 24px; overflow: hidden;
+}
+.progress-fill { height: 100%; background: #e94560; border-radius: 2px; transition: width 0.5s linear; width: 100%; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+.setting-row label { font-size: 13px; color: rgba(255,255,255,0.5); }
+.setting-row input {
+  width: 56px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; text-align: center;
+}
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>&#x1F345; 番茄钟</h1>
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="focus">专注</button>
+    <button class="mode-tab" data-mode="shortBreak">短休</button>
+    <button class="mode-tab" data-mode="longBreak">长休</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="timer" id="timerDisplay">25:00</div>
+  <div class="status" id="statusText">准备开始</div>
+  <div class="controls">
+    <button class="btn btn-primary" id="mainBtn">开始</button>
+    <button class="btn btn-secondary" id="resetBtn">重置</button>
+  </div>
+  <div class="stats">已完成 <span id="sessionCount">0</span> 个番茄</div>
+  <div class="setting-row">
+    <label>专注 (min)</label><input type="number" id="focusTime" value="25" min="1" max="120">
+    <label>短休 (min)</label><input type="number" id="shortBreakTime" value="5" min="1" max="30">
+    <label>长休 (min)</label><input type="number" id="longBreakTime" value="15" min="1" max="60">
+  </div>
+</div>
+<script>
+const TIMES = { focus: 25, shortBreak: 5, longBreak: 15 };
+let mode = 'focus';
+let timeLeft = TIMES.focus * 60;
+let totalTime = timeLeft;
+let isRunning = false;
+let timerId = null;
+let sessionCount = parseInt(localStorage.getItem('pomodoro_sessions')) || 0;
+
+const timerDisplay = document.getElementById('timerDisplay');
+const statusText = document.getElementById('statusText');
+const mainBtn = document.getElementById('mainBtn');
+const resetBtn = document.getElementById('resetBtn');
+const progressFill = document.getElementById('progressFill');
+const sessionCountEl = document.getElementById('sessionCount');
+const focusInput = document.getElementById('focusTime');
+const shortInput = document.getElementById('shortBreakTime');
+const longInput = document.getElementById('longBreakTime');
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function updateDisplay() {
+  timerDisplay.textContent = formatTime(timeLeft);
+  progressFill.style.width = `${(timeLeft / totalTime) * 100}%`;
+}
+
+function updateStatus() {
+  const labels = { focus: '专注中', shortBreak: '短休息中', longBreak: '长休息中' };
+  statusText.textContent = isRunning ? labels[mode] : '已暂停';
+}
+
+function saveSessions() {
+  localStorage.setItem('pomodoro_sessions', sessionCount);
+  sessionCountEl.textContent = sessionCount;
+}
+
+function switchMode(newMode) {
+  if (isRunning) return;
+  mode = newMode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+  const minutes = parseInt(document.getElementById(mode === 'focus' ? 'focusTime' : mode === 'shortBreak' ? 'shortBreakTime' : 'longBreakTime').value);
+  TIMES[mode] = minutes;
+  timeLeft = minutes * 60;
+  totalTime = timeLeft;
+  updateDisplay();
+  statusText.textContent = '准备开始';
+  document.title = '番茄钟';
+}
+
+function tick() {
+  timeLeft--;
+  updateDisplay();
+  if (timeLeft <= 0) {
+    clearInterval(timerId); timerId = null; isRunning = false;
+    mainBtn.textContent = '开始';
+    if (mode === 'focus') {
+      sessionCount++; saveSessions();
+      statusText.textContent = '&#x2705; 专注完成！休息一下吧';
+      notify('专注完成！', '休息一下吧');
+    } else {
+      statusText.textContent = '&#x23F3; 休息结束，开始新的专注';
+      notify('休息结束', '开始新的专注吧');
+    }
+    document.title = '&#x1F514; 番茄钟';
+    updateDisplay();
+    return;
+  }
+  document.title = `${formatTime(timeLeft)} - 番茄钟`;
+}
+
+function notify(title, body) {
+  if (Notification.permission === 'granted') new Notification(title, { body, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">&#x1F345;</text></svg>' });
+}
+
+mainBtn.addEventListener('click', () => {
+  if (isRunning) {
+    clearInterval(timerId); timerId = null; isRunning = false;
+    mainBtn.textContent = '继续';
+    updateStatus();
+  } else {
+    if (Notification.permission === 'default') Notification.requestPermission();
+    isRunning = true; mainBtn.textContent = '暂停';
+    updateStatus();
+    timerId = setInterval(tick, 1000);
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  clearInterval(timerId); timerId = null; isRunning = false;
+  mainBtn.textContent = '开始';
+  const minutes = parseInt(document.getElementById(mode === 'focus' ? 'focusTime' : mode === 'shortBreak' ? 'shortBreakTime' : 'longBreakTime').value);
+  TIMES[mode] = minutes;
+  timeLeft = minutes * 60;
+  totalTime = timeLeft;
+  updateDisplay();
+  statusText.textContent = '已重置';
+  document.title = '番茄钟';
+});
+
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+});
+
+[focusInput, shortInput, longInput].forEach(input => {
+  input.addEventListener('change', () => {
+    if (!isRunning) {
+      const minutes = parseInt(input.value) || 1;
+      input.value = minutes;
+      const m = mode === 'focus' ? 'focusTime' : mode === 'shortBreak' ? 'shortBreakTime' : 'longBreakTime';
+      if (input.id === m) {
+        TIMES[mode] = minutes;
+        timeLeft = minutes * 60;
+        totalTime = timeLeft;
+        updateDisplay();
+      }
+    }
+  });
+});
+
+sessionCountEl.textContent = sessionCount;
+updateDisplay();
+</script>
+</body>
+</html>
